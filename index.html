@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe de Ventas y Ofertas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--primary:#1e3a5f;--primary-light:#2e5491;--accent:#e8891a;--accent2:#27ae60;--accent3:#c0392b;--accent4:#8e44ad;--bg:#f4f6fb;--card:#fff;--border:#dde3ee;--text:#1a2332;--text-muted:#6b7a99;--shadow:0 2px 12px rgba(30,58,95,.10);--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;padding:20px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 2px 16px rgba(0,0,0,.18)}
+.header h1{font-size:1.4rem;font-weight:700}.header p{font-size:.82rem;opacity:.75;margin-top:2px}
+.header-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 14px;font-size:.78rem}
+.mode-banner{background:linear-gradient(90deg,var(--primary),var(--primary-light));color:#fff;padding:7px 32px;font-size:.78rem;display:flex;align-items:center;gap:8px}
+.mode-banner.cmp{background:linear-gradient(90deg,#7b2d8b,#a03fa0)}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.pill.A{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)}
+.pill.B{background:rgba(255,200,100,.3);border:1px solid rgba(255,200,100,.5)}
+.controls{background:var(--card);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end}
+.ctrl-group{display:flex;flex-direction:column;gap:5px}
+.ctrl-group label{font-size:.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.ctrl-group select{border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:.875rem;color:var(--text);background:#fff;cursor:pointer;outline:none;min-width:130px;transition:border-color .2s}
+.ctrl-group select:focus{border-color:var(--primary-light)}
+.mp-wrap{position:relative}
+.mp-btn{border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;font-size:.875rem;color:var(--text);background:#fff;cursor:pointer;min-width:175px;display:flex;align-items:center;justify-content:space-between;gap:6px;transition:border-color .2s;user-select:none;white-space:nowrap}
+.mp-btn:hover,.mp-btn.open{border-color:var(--primary-light)}
+.mp-drop{display:none;position:absolute;top:calc(100% + 4px);left:0;background:#fff;border:1.5px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.13);padding:10px;z-index:200;min-width:210px}
+.mp-drop.open{display:block}
+.mp-actions{display:flex;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.mp-actions button{flex:1;font-size:.72rem;font-weight:600;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:#f8f9fc;cursor:pointer;color:var(--primary)}
+.mp-actions button:hover{background:#eef2ff}
+.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mchip{padding:5px 4px;border-radius:6px;font-size:.75rem;font-weight:500;text-align:center;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text);transition:all .15s;user-select:none}
+.mchip:hover{border-color:var(--primary-light);background:#f0f4ff}
+.mchip.sel{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+.mchip.dis{opacity:.3;cursor:not-allowed;pointer-events:none}
+.divider{width:1px;height:38px;background:var(--border);align-self:center}
+.btn-cmp{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:.875rem;font-weight:500;color:var(--primary);padding:7px 14px;border:1.5px solid var(--primary);border-radius:8px;background:#fff;transition:all .2s}
+.btn-cmp:hover,.btn-cmp.active{background:var(--primary);color:#fff}
+.cmp-ctrl{display:none;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.cmp-ctrl.vis{display:flex}
+.main{padding:26px 32px;max-width:1400px;margin:0 auto}
+.sec-title{font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.tam-info{background:linear-gradient(135deg,#eef4ff,#f5f0ff);border:1px solid #ccd9ff;border-radius:var(--radius);padding:14px 20px;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.ti{display:flex;flex-direction:column;gap:2px}
+.ti .lbl{font-size:.69rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.ti .val{font-size:1.1rem;font-weight:700;color:var(--primary)}
+.ti.fc{background:rgba(232,137,26,.09);border:1.5px dashed #e8891a;border-radius:8px;padding:6px 14px}
+.ti.fc .lbl{color:#b06010}.ti.fc .val{color:#c07010}
+.ti.fc .sub{font-size:.68rem;color:#b06010;margin-top:1px}
+.vsep{width:1px;height:36px;background:#c5d0ee;align-self:center}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border-left:4px solid var(--accent);transition:box-shadow .2s}
+.kpi:hover{box-shadow:0 6px 24px rgba(30,58,95,.18)}
+.kpi.blue{border-left-color:var(--primary-light)}.kpi.green{border-left-color:var(--accent2)}
+.kpi.red{border-left-color:var(--accent3)}.kpi.purple{border-left-color:var(--accent4)}.kpi.orange{border-left-color:var(--accent)}
+.kpi-lbl{font-size:.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.kpi-val{font-size:1.65rem;font-weight:700;color:var(--text);line-height:1}
+.kpi-val.sm{font-size:1.25rem}
+.kpi-sub{font-size:.75rem;color:var(--text-muted);margin-top:5px}
+.kpi-badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600}
+.kpi-badge.up{background:#e8f8ee;color:#1e8449}.kpi-badge.down{background:#fde8e8;color:#922b21}.kpi-badge.neu{background:#f0f0f0;color:#555}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:18px;margin-bottom:28px}
+.chart-card{background:var(--card);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+.chart-card h3{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.chart-card h3 .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.chart-card h3 .sub{font-weight:400;color:var(--text-muted);font-size:.76rem}
+.chart-box{position:relative;height:250px}
+.full-w{grid-column:1/-1}.full-w .chart-box{height:270px}
+.table-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:28px}
+.table-hdr{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.table-hdr h3{font-size:.875rem;font-weight:600}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.81rem}
+thead th{background:#f8f9fc;padding:9px 13px;text-align:right;font-size:.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:first-child{text-align:left}
+tbody tr{border-bottom:1px solid #f0f2f8;transition:background .15s}
+tbody tr:hover{background:#f6f8ff}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:8px 13px;text-align:right;white-space:nowrap}
+tbody td:first-child{text-align:left;font-weight:500;color:var(--primary)}
+.badge{display:inline-flex;padding:2px 8px;border-radius:10px;font-size:.71rem;font-weight:600}
+.bg{background:#e8f8ee;color:#1a7a41}.bo{background:#fff3e0;color:#c07a00}.br{background:#fde8e8;color:#922b21}
+th.A{color:var(--primary)!important}th.B{color:var(--accent)!important}
+@media(max-width:700px){.main{padding:14px}.controls{padding:10px 14px}.header{padding:14px}.chart-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ---- chart type toggle ---- */
+.chart-toggle{margin-left:auto;padding:3px 10px;font-size:.72rem;font-weight:600;
+  border:1.5px solid var(--primary);border-radius:20px;background:transparent;
+  color:var(--primary);cursor:pointer;transition:all .18s;white-space:nowrap}
+.chart-toggle:hover,.chart-toggle.active{background:var(--primary);color:#fff}
+.chart-card h3{justify-content:flex-start}
+
+/* ---- KPI tooltip ---- */
+.kpi{position:relative;cursor:help}
+.kpi-tip{visibility:hidden;opacity:0;pointer-events:none;
+  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:#1e3a5f;color:#fff;padding:7px 11px;border-radius:8px;
+  font-size:.72rem;line-height:1.4;white-space:normal;width:210px;
+  text-align:left;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.25);
+  transition:opacity .18s}
+.kpi-tip::after{content:'';position:absolute;top:100%;left:50%;
+  transform:translateX(-50%);border:6px solid transparent;
+  border-top-color:#1e3a5f}
+.kpi:hover .kpi-tip{visibility:visible;opacity:1}
+
+</style>
+</head>
+<body>
+<div class="header">
+  <div><h1>📊 Informe de Ventas y Ofertas</h1><p>TAM · Tasa de aceptación · Diferencial expediente vs. facturación</p></div>
+  <span class="header-badge">MACER</span>
+</div>
+<div class="mode-banner" id="modeBanner">
+  <span>📅</span><span id="bannerText">Vista individual</span><span id="bannerPeriods"></span>
+</div>
+<div class="controls">
+  <div class="ctrl-group">
+    <label>Año</label>
+    <select id="selYear" onchange="onYearChange('A')">
+      <option value="all">Todos los años</option>
+      <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+    </select>
+  </div>
+  <div class="ctrl-group">
+    <label>Meses</label>
+    <div class="mp-wrap">
+      <div class="mp-btn" id="mpBtnA" onclick="togglePicker('A')"><span id="mpLabelA">Todos los meses</span><span>▾</span></div>
+      <div class="mp-drop" id="mpDropA">
+        <div class="mp-actions">
+          <button onclick="selectAll('A');event.stopPropagation()">Todos</button>
+          <button onclick="clearAll('A');event.stopPropagation()">Ninguno</button>
+        </div>
+        <div class="month-grid" id="mpGridA"></div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="btn-cmp" id="btnCmp" onclick="toggleCompare()">⇄ Comparar períodos</div>
+  <div class="cmp-ctrl" id="cmpCtrl">
+    <div class="ctrl-group">
+      <label>Año (comparar con)</label>
+      <select id="selYearB" onchange="onYearChange('B')">
+        <option value="all">Todos los años</option>
+        <option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label>Meses</label>
+      <div class="mp-wrap">
+        <div class="mp-btn" id="mpBtnB" onclick="togglePicker('B')"><span id="mpLabelB">Todos los meses</span><span>▾</span></div>
+        <div class="mp-drop" id="mpDropB">
+          <div class="mp-actions">
+            <button onclick="selectAll('B');event.stopPropagation()">Todos</button>
+            <button onclick="clearAll('B');event.stopPropagation()">Ninguno</button>
+          </div>
+          <div class="month-grid" id="mpGridB"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <label>Año C (3er período)</label>
+      <select id="selYearC" onchange="onYearChange('C')">
+        <option value="none">— Sin comparar —</option>
+        <option value="all">Todos los años</option>
+        <option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+      </select>
+    </div>
+    <div class="ctrl-group" id="mpWrapC">
+      <label>Meses C</label>
+      <div class="mp-wrap">
+        <div class="mp-btn" id="mpBtnC" onclick="togglePicker('C')"><span id="mpLabelC">Todos los meses</span><span>▾</span></div>
+        <div class="mp-drop" id="mpDropC">
+          <div class="mp-actions">
+            <button onclick="selectAll('C');event.stopPropagation()">Todos</button>
+            <button onclick="clearAll('C');event.stopPropagation()">Ninguno</button>
+          </div>
+          <div class="month-grid" id="mpGridC"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div class="tam-info" id="tamInfo"></div>
+  <div class="sec-title">Indicadores clave</div>
+  <div class="kpi-grid" id="kpiGrid"></div>
+  <div class="sec-title">Tasa de Aceptación de Ofertas</div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#27ae60"></span>Aceptación por Unidades (%) <span class="sub">— Nº Expedientes / Nº Ofertas</span></h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cAcUds" onclick="toggleChart('cAcUds')">〰 Línea</button></div><div class="chart-box"><canvas id="cAcUds"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#8e44ad"></span>Aceptación por Importe (%) <span class="sub">— Imp. Expediente / Imp. Oferta</span></h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cAcImp" onclick="toggleChart('cAcImp')">〰 Línea</button></div><div class="chart-box"><canvas id="cAcImp"></canvas></div>
+    </div>
+  </div>
+  <div class="sec-title">Evolución mensual</div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#27ae60"></span>Nº Ofertas vs. Expedientes</h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cCnt" onclick="toggleChart('cCnt')">〰 Línea</button></div><div class="chart-box"><canvas id="cCnt"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#16a085"></span>Importe Ofertas vs. Expedientes <span class="sub">— €</span></h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cImpOf" onclick="toggleChart('cImpOf')">〰 Línea</button></div>
+      <div class="chart-box"><canvas id="cImpOf"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#c0392b"></span>Desviación Ventas / Expediente (€) <span class="sub">— Ventas − Imp. Expediente</span></h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cDiff" onclick="toggleChart('cDiff')">〰 Línea</button></div><div class="chart-box"><canvas id="cDiff"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3><span class="dot" style="background:#2e5491"></span>Ventas mensuales (€) <span class="sub">— Facturación real por mes</span></h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="chart-toggle" id="btn-cVta" onclick="toggleChart('cVta')">〰 Línea</button></div>
+      <div class="chart-box"><canvas id="cVta"></canvas></div>
+    </div>
+  </div>
+  <div class="sec-title">Detalle por período</div>
+  <div class="table-card">
+    <div class="table-hdr"><h3>📋 Tabla detallada</h3><span id="tblSub" style="font-size:.75rem;color:var(--text-muted)"></span></div>
+    <div class="table-wrap"><table><thead id="tHead"></thead><tbody id="tBody"></tbody></table></div>
+  </div>
+</div>
+<script>
+const RAW=[{"mes":"enero 2024","to":473,"io":3178620.67,"ex":421,"ie":1609936.86,"vt":1871961.3,"pu":89.0063,"pi":50.6489,"dv":262024.44,"pd":16.2754},{"mes":"febrero 2024","to":456,"io":2962311.3,"ex":405,"ie":1349546.52,"vt":1418722.34,"pu":88.8158,"pi":45.5572,"dv":69175.82,"pd":5.1259},{"mes":"marzo 2024","to":445,"io":2512929.97,"ex":389,"ie":1241845.52,"vt":1439112.28,"pu":87.4157,"pi":49.4182,"dv":197266.76,"pd":15.885},{"mes":"abril 2024","to":496,"io":2751682.2,"ex":436,"ie":1234360.87,"vt":1416142.81,"pu":87.9032,"pi":44.8584,"dv":181781.94,"pd":14.7268},{"mes":"mayo 2024","to":648,"io":5067061.42,"ex":575,"ie":1431078.28,"vt":1718510.02,"pu":88.7346,"pi":28.2428,"dv":287431.74,"pd":20.085},{"mes":"junio 2024","to":533,"io":4380733.38,"ex":462,"ie":1234625.65,"vt":1379938.04,"pu":86.6792,"pi":28.1831,"dv":145312.39,"pd":11.7698},{"mes":"julio 2024","to":503,"io":2956931.08,"ex":444,"ie":1117226.87,"vt":1949347.4,"pu":88.2704,"pi":37.7833,"dv":832120.53,"pd":74.4809},{"mes":"agosto 2024","to":239,"io":1384267.55,"ex":213,"ie":720919.82,"vt":940105.49,"pu":89.1213,"pi":52.0795,"dv":219185.67,"pd":30.4036},{"mes":"septiembre 2024","to":375,"io":2538967.79,"ex":337,"ie":1070950.73,"vt":1374038.2,"pu":89.8667,"pi":42.1806,"dv":303087.47,"pd":28.3008},{"mes":"octubre 2024","to":465,"io":3331080.49,"ex":407,"ie":1304320.64,"vt":1581792.36,"pu":87.5269,"pi":39.1561,"dv":277471.72,"pd":21.2733},{"mes":"noviembre 2024","to":431,"io":2250341.74,"ex":391,"ie":1133238.29,"vt":2211545.45,"pu":90.7193,"pi":50.3585,"dv":1078307.16,"pd":95.1527},{"mes":"diciembre 2024","to":298,"io":2226701.35,"ex":252,"ie":848101.11,"vt":1131971.49,"pu":84.5638,"pi":38.0878,"dv":283870.38,"pd":33.4713},{"mes":"enero 2025","to":431,"io":3420752.34,"ex":370,"ie":1250159.38,"vt":1010862.83,"pu":85.8469,"pi":36.5463,"dv":-239296.55,"pd":-19.1413},{"mes":"febrero 2025","to":413,"io":3244919.71,"ex":374,"ie":1219674.51,"vt":1761556.5,"pu":90.5569,"pi":37.5872,"dv":541881.99,"pd":44.4284},{"mes":"marzo 2025","to":419,"io":2296609.14,"ex":378,"ie":887175.24,"vt":1855959.68,"pu":90.2148,"pi":38.6298,"dv":968784.44,"pd":109.1988},{"mes":"abril 2025","to":418,"io":2058093.21,"ex":382,"ie":1267819.75,"vt":1710766.15,"pu":91.3876,"pi":61.6017,"dv":442946.4,"pd":34.9376},{"mes":"mayo 2025","to":514,"io":2481206.06,"ex":468,"ie":1503130.19,"vt":1443572.09,"pu":91.0506,"pi":60.5806,"dv":-59558.1,"pd":-3.9623},{"mes":"junio 2025","to":452,"io":1725745.14,"ex":420,"ie":1091581.28,"vt":1535510.24,"pu":92.9204,"pi":63.2528,"dv":443928.96,"pd":40.6684},{"mes":"julio 2025","to":442,"io":1571516.14,"ex":399,"ie":802649.04,"vt":1336575.08,"pu":90.2715,"pi":51.0748,"dv":533926.04,"pd":66.5205},{"mes":"agosto 2025","to":239,"io":1910549.74,"ex":208,"ie":968773.66,"vt":1131505.06,"pu":87.0293,"pi":50.7065,"dv":162731.4,"pd":16.7977},{"mes":"septiembre 2025","to":392,"io":2469840.17,"ex":337,"ie":1071883.61,"vt":1607226.19,"pu":85.9694,"pi":43.3989,"dv":535342.58,"pd":49.9441},{"mes":"octubre 2025","to":419,"io":4257638.15,"ex":350,"ie":1986022.54,"vt":1373256.24,"pu":83.5322,"pi":46.6461,"dv":-612766.3,"pd":-30.8539},{"mes":"noviembre 2025","to":430,"io":2580407.67,"ex":379,"ie":1108269.42,"vt":1846400.8,"pu":88.1395,"pi":42.9494,"dv":738131.38,"pd":66.6022},{"mes":"diciembre 2025","to":364,"io":2568603.61,"ex":299,"ie":1155974.23,"vt":855950.94,"pu":82.1429,"pi":45.004,"dv":-300023.29,"pd":-25.9542},{"mes":"enero 2026","to":321,"io":2423842.58,"ex":262,"ie":741079.38,"vt":925210.81,"pu":81.6199,"pi":30.5746,"dv":184131.43,"pd":24.8464},{"mes":"febrero 2026","to":421,"io":3098316.33,"ex":354,"ie":1146782.45,"vt":1066349.27,"pu":84.0855,"pi":37.0131,"dv":-80433.18,"pd":-7.0138},{"mes":"marzo 2026","to":388,"io":1937967.84,"ex":321,"ie":680238.65,"vt":1576552.69,"pu":82.732,"pi":35.1006,"dv":896314.04,"pd":131.7646},{"mes":"abril 2026","to":425,"io":4892328.11,"ex":309,"ie":843731.78,"vt":1826130.27,"pu":72.7059,"pi":17.246,"dv":982398.49,"pd":116.4349},{"mes":"mayo 2026","to":110,"io":256886.57,"ex":74,"ie":88667.32,"vt":6149.16,"pu":67.2727,"pi":34.5161,"dv":-82518.16,"pd":-93.0649}];
+
+const TAM_FCST=15086816.75;
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES_S=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const fmtK=n=>{const a=Math.abs(n);if(a>=1e6)return(n/1e6).toFixed(2).replace('.',',')+' M€';if(a>=1e3)return(n/1e3).toFixed(1).replace('.',',')+' K€';return new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n)};
+const fmtP=n=>((typeof n==='number'?n:0).toFixed(1).replace('.',','))+'%';
+const fmtN=n=>Math.round(n).toLocaleString('es-ES');
+
+// ---- PICKER STATE ----
+const PS={A:null,B:null,C:null}; // null=all, Set=selected
+
+function avail(year){
+  if(year==='all')return MES.slice();
+  return[...new Set(RAW.filter(d=>d.mes.split(' ')[1]===year).map(d=>d.mes.split(' ')[0]))];
+}
+
+function buildGrid(side){
+  const year=document.getElementById(side==='A'?'selYear':side==='B'?'selYearB':'selYearC').value;
+  const av=avail(year);
+  document.getElementById('mpGrid'+side).innerHTML=MES.map((m,i)=>{
+    const en=av.includes(m);
+    const sl=en&&(PS[side]===null||PS[side].has(m));
+    return`<div class="mchip${sl?' sel':''}${!en?' dis':''}" onclick="togM(event,'${side}','${m}')">${MES_S[i]}</div>`;
+  }).join('');
+  updLbl(side);
+}
+
+function togM(evt,side,m){
+  evt.stopPropagation();
+  const year=document.getElementById(side==='A'?'selYear':side==='B'?'selYearB':'selYearC').value;
+  const av=avail(year);
+  if(!av.includes(m))return;
+  if(PS[side]===null)PS[side]=new Set(av);
+  if(PS[side].has(m)){
+    PS[side].delete(m);
+    if(PS[side].size===0)PS[side]=new Set([av[0]]);
+  }else{
+    PS[side].add(m);
+    if(av.every(x=>PS[side].has(x)))PS[side]=null;
+  }
+  buildGrid(side);
+  update();
+}
+
+function selectAll(side){PS[side]=null;buildGrid(side);update();}
+function clearAll(side){
+  const year=document.getElementById(side==='A'?'selYear':side==='B'?'selYearB':'selYearC').value;
+  PS[side]=new Set([avail(year)[0]]);
+  buildGrid(side);update();
+}
+
+function updLbl(side){
+  const year=document.getElementById(side==='A'?'selYear':side==='B'?'selYearB':'selYearC').value;
+  const av=avail(year);
+  const el=document.getElementById('mpLabel'+side);
+  if(PS[side]===null){el.textContent='Todos los meses';return;}
+  const s=[...PS[side]].filter(m=>av.includes(m));
+  if(!s.length){el.textContent='Sin selección';return;}
+  el.textContent=s.length<=3?s.map(m=>m.charAt(0).toUpperCase()+m.slice(1,3)+'.').join(', '):s.length+' meses';
+}
+
+function togglePicker(side){
+  const dr=document.getElementById('mpDrop'+side);
+  const bt=document.getElementById('mpBtn'+side);
+  const was=dr.classList.contains('open');
+  closeP();
+  if(!was){dr.classList.add('open');bt.classList.add('open');}
+}
+function closeP(){
+  document.querySelectorAll('.mp-drop').forEach(d=>d.classList.remove('open'));
+  document.querySelectorAll('.mp-btn').forEach(b=>b.classList.remove('open'));
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.mp-wrap'))closeP();});
+
+function onYearChange(side){PS[side]=null;if(side==='C'){const yC=document.getElementById('selYearC').value;const wC=document.getElementById('mpWrapC');if(wC)wC.style.display=yC==='none'?'none':'flex';}buildGrid(side);update();}
+
+// ---- DATA ----
+function filterD(year,side){
+  const s=PS[side];
+  return RAW.filter(d=>{
+    const[m,y]=d.mes.split(' ');
+    return(year==='all'||y===year)&&(s===null||s.has(m));
+  });
+}
+
+function agg(rows){
+  if(!rows.length)return null;
+  const to=rows.reduce((s,r)=>s+r.to,0);
+  const io=rows.reduce((s,r)=>s+r.io,0);
+  const ex=rows.reduce((s,r)=>s+r.ex,0);
+  const ie=rows.reduce((s,r)=>s+r.ie,0);
+  const vt=rows.reduce((s,r)=>s+r.vt,0);
+  const dv=vt-ie;
+  return{to,io,ex,ie,vt,dv,pu:ex/to*100,pi:ie/io*100,pd:ie>0?dv/ie*100:0};
+}
+
+function tam(rows){
+  if(!rows.length)return 0;
+  const li=RAW.findIndex(r=>r.mes===rows[rows.length-1].mes);
+  if(li<0)return 0;
+  return RAW.slice(Math.max(0,li-11),li+1).reduce((s,r)=>s+r.vt,0);
+}
+
+function tamSeries(rows){
+  return rows.map(r=>{
+    const i=RAW.findIndex(d=>d.mes===r.mes);
+    if(i<0)return null;
+    return RAW.slice(Math.max(0,i-11),i+1).reduce((s,d)=>s+d.vt,0);
+  });
+}
+
+
+function pdRolling12(rows){
+  if(!rows.length)return null;
+  const li=RAW.findIndex(r=>r.mes===rows[rows.length-1].mes);
+  if(li<0)return null;
+  const slice=RAW.slice(Math.max(0,li-11),li+1);
+  const vtS=slice.reduce((s,r)=>s+r.vt,0);
+  const ieS=slice.reduce((s,r)=>s+r.ie,0);
+  return ieS>0?(vtS-ieS)/ieS*100:null;
+}
+
+function tendencia12(rows){
+  // Proyección 12m = Σio × media(pi) × media(vt/ie)
+  // Qué ventas esperaríamos dado el volumen de ofertas y las tasas históricas de conversión
+  if(!rows.length)return null;
+  const li=RAW.findIndex(r=>r.mes===rows[rows.length-1].mes);
+  if(li<0)return null;
+  const slice=RAW.slice(Math.max(0,li-11),li+1);
+  const io12=slice.reduce((s,r)=>s+r.io,0);
+  const piArr=slice.filter(r=>r.io>0).map(r=>r.pi/100);   // tasa aceptación mensual
+  const upArr=slice.filter(r=>r.ie>0).map(r=>r.vt/r.ie); // factor uplift mensual vta/exp
+  if(!piArr.length||!upArr.length)return null;
+  const avgPi=piArr.reduce((s,v)=>s+v,0)/piArr.length;
+  const avgUp=upArr.reduce((s,v)=>s+v,0)/upArr.length;
+  return io12*avgPi*avgUp;
+}
+
+function periodLbl(year,side){
+  const av=avail(year);
+  const s=PS[side];
+  const sel=s===null?av:[...s].filter(m=>av.includes(m));
+  const all=sel.length===av.length;
+  if(year==='all'&&all)return'Todos los períodos';
+  if(year==='all')return sel.length+' meses (todos los años)';
+  if(all)return'Todo '+year;
+  if(sel.length<=3)return sel.map(m=>m.charAt(0).toUpperCase()+m.slice(1,3)+'.').join(', ')+' '+year;
+  return sel.length+' meses de '+year;
+}
+
+// ---- CHARTS ----
+let CH={};
+
+// ---- CHART TYPE STATE ----
+const CT={};
+function toggleChart(id){
+  CT[id]=(CT[id]==='line')?'bar':'line';
+  const btn=document.getElementById('btn-'+id);
+  if(btn){btn.textContent=CT[id]==='line'?'📊 Barras':'〰 Línea';
+    btn.classList.toggle('active',CT[id]==='line');}
+  update();
+}
+function toLineDs(ds){
+  return ds.map((d,i)=>{
+    const cols=['#2e5491','#e8891a','#27ae60','#8e44ad','#c0392b','#16a085'];
+    const bc=Array.isArray(d.backgroundColor)?cols[i%cols.length]:d.backgroundColor;
+    return{...d,type:'line',borderColor:bc,backgroundColor:'transparent',
+      borderWidth:2.2,tension:.4,pointRadius:3,fill:false,borderRadius:undefined};
+  });
+}
+
+function destroyCH(){Object.values(CH).forEach(c=>{try{c.destroy();}catch(e){}});CH={};}
+
+function mkLbl(rows){return rows.map(r=>{const[m,y]=r.mes.split(' ');return m.substring(0,3).toUpperCase()+'\n'+y;});}
+
+const CD={
+  plugins:{legend:{labels:{font:{size:11},boxWidth:12,padding:12}}},
+  scales:{x:{ticks:{font:{size:10},maxRotation:45},grid:{display:false}},y:{ticks:{font:{size:10}},grid:{color:'#eef0f8'}}},
+  animation:{duration:350},responsive:true,maintainAspectRatio:false
+};
+
+function mkTAM(id,ds,lbl,showFcst){
+  const n=lbl.length;
+  const fcstDs=showFcst?[{
+    label:'Previsión 12m — '+fmtK(TAM_FCST),
+    data:Array(n).fill(TAM_FCST),
+    borderColor:'#e8891a',backgroundColor:'transparent',
+    borderWidth:2,borderDash:[8,5],pointRadius:0,fill:false,tension:0,order:99
+  }]:[];
+  const all=[...ds,...fcstDs];
+  return new Chart(document.getElementById(id),{
+    type:'line',data:{labels:lbl,datasets:all},
+    options:{...CD,
+      scales:{...CD.scales,y:{...CD.scales.y,ticks:{callback:v=>fmtK(v),font:{size:10}}}},
+      plugins:{...CD.plugins,tooltip:{callbacks:{label:ctx=>ctx.dataset.borderDash?null:ctx.dataset.label+': '+fmtK(ctx.raw)}}},
+      elements:{point:{radius:3,hoverRadius:6}}
+    }
+  });
+}
+
+function mkAcept(id,ds,lbl,noClamp){
+  const tp=CT[id]||'bar';
+  const dss=tp==='line'?toLineDs(ds):ds;
+  const yScale=noClamp
+    ?{...CD.scales.y,ticks:{callback:v=>v.toFixed(0)+'%',font:{size:10}}}
+    :{...CD.scales.y,ticks:{callback:v=>v+'%',font:{size:10}},min:0,max:100};
+  return new Chart(document.getElementById(id),{
+    type:tp,data:{labels:lbl,datasets:dss},
+    options:{...CD,
+      scales:{...CD.scales,y:yScale},
+      plugins:{...CD.plugins,tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmtP(ctx.raw)}}}
+    }
+  });
+}
+
+function mkEur(id,ds,lbl){
+  const tp=CT[id]||'bar';
+  const dss=tp==='line'?toLineDs(ds):ds;
+  return new Chart(document.getElementById(id),{
+    type:tp,data:{labels:lbl,datasets:dss},
+    options:{...CD,
+      scales:{...CD.scales,y:{...CD.scales.y,ticks:{callback:v=>fmtK(v),font:{size:10}}}},
+      plugins:{...CD.plugins,tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmtK(ctx.raw)}}}
+    }
+  });
+}
+
+function single(rows,per){
+  destroyCH();
+  if(!rows.length)return;
+  const lbl=mkLbl(rows);
+  const P=per?` — ${per}`:'';  // period suffix for labels
+
+  CH.acU=mkAcept('cAcUds',[{label:'% Acep. Unidades'+P,d:'Porcentaje de ofertas que pasaron a expediente, calculado por número de unidades.',data:rows.map(r=>r.pu),backgroundColor:'rgba(39,174,96,.75)',borderRadius:4}],lbl);
+  CH.acI=mkAcept('cAcImp',[{label:'% Acep. Importe'+P, data:rows.map(r=>r.pi),backgroundColor:'rgba(142,68,173,.75)',borderRadius:4}],lbl);
+  (()=>{const _ds=[
+    {label:'Total Ofertas'+P,data:rows.map(r=>r.to),backgroundColor:'rgba(39,174,96,.75)',borderRadius:4},
+    {label:'Expedientes'+P+' ',data:rows.map(r=>r.ex),backgroundColor:'rgba(142,68,173,.75)',borderRadius:4}
+  ];const _tp=CT['cCnt']||'bar';
+  CH.cn=new Chart(document.getElementById('cCnt'),{type:_tp,data:{labels:lbl,datasets:_tp==='line'?toLineDs(_ds):_ds},options:CD});})();
+  CH.io=mkEur('cImpOf',[
+    {label:'Imp. Total Oferta'+P,data:rows.map(r=>r.io),backgroundColor:'rgba(22,160,133,.7)',borderRadius:4},
+    {label:'Imp. Expediente'+P,data:rows.map(r=>r.ie),backgroundColor:'rgba(232,137,26,.75)',borderRadius:4}
+  ],lbl);
+  CH.vta=mkEur('cVta',[
+    {label:'Ventas'+P,data:rows.map(r=>r.vt),backgroundColor:'rgba(46,84,145,.8)',borderRadius:4}
+  ],lbl);
+  CH.di=mkEur('cDiff',[{label:'Desv. Vta/Exp (€)'+P,data:rows.map(r=>r.dv),
+    backgroundColor:rows.map(r=>r.dv>=0?'rgba(39,174,96,.75)':'rgba(192,57,43,.75)'),borderRadius:4}],lbl);
+}
+
+function compare(rA,rB,rC,lA,lB,lC){
+  destroyCH();
+  const has3=rC&&rC.length>0;
+  const lA2=mkLbl(rA),lB2=mkLbl(rB),lC2=has3?mkLbl(rC):[];
+  const lens=[rA.length,rB.length,has3?rC.length:0];
+  const mx=Math.max(...lens);
+  const uL=([lA2,lB2,lC2].sort((a,b)=>b.length-a.length))[0];
+  const pp=(a,n)=>{const r=[...a];while(r.length<n)r.push(null);return r;};
+  const tA=tamSeries(rA),tB=tamSeries(rB),tC=has3?tamSeries(rC):[];
+
+
+  // Aceptación Unidades
+  const acUDs=[
+    {label:`% Acep. Uds — ${lA}`,data:pp(rA.map(r=>r.pu),mx),backgroundColor:'rgba(30,58,95,.8)',borderRadius:4},
+    {label:`% Acep. Uds — ${lB}`,data:pp(rB.map(r=>r.pu),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+  ];
+  if(has3)acUDs.push({label:`% Acep. Uds — ${lC}`,data:pp(rC.map(r=>r.pu),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+  CH.acU=mkAcept('cAcUds',acUDs,uL);
+
+  // Aceptación Importe
+  const acIDs=[
+    {label:`% Acep. Imp. — ${lA}`,data:pp(rA.map(r=>r.pi),mx),backgroundColor:'rgba(30,58,95,.8)',borderRadius:4},
+    {label:`% Acep. Imp. — ${lB}`,data:pp(rB.map(r=>r.pi),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+  ];
+  if(has3)acIDs.push({label:`% Acep. Imp. — ${lC}`,data:pp(rC.map(r=>r.pi),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+  CH.acI=mkAcept('cAcImp',acIDs,uL);
+
+  // Ventas mensuales
+  const vtDs=[
+    {label:`Ventas — ${lA}`,data:pp(rA.map(r=>r.vt),mx),backgroundColor:'rgba(30,58,95,.8)',borderRadius:4},
+    {label:`Ventas — ${lB}`,data:pp(rB.map(r=>r.vt),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+  ];
+  if(has3)vtDs.push({label:`Ventas — ${lC}`,data:pp(rC.map(r=>r.vt),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+  CH.vta=mkEur('cVta',vtDs,uL);
+
+  // Desviación Ventas/Expediente (€)
+  const dvDs=[
+    {label:`Desv. Vta/Exp — ${lA}`,data:pp(rA.map(r=>r.dv),mx),backgroundColor:'rgba(30,58,95,.8)',borderRadius:4},
+    {label:`Desv. Vta/Exp — ${lB}`,data:pp(rB.map(r=>r.dv),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+  ];
+  if(has3)dvDs.push({label:`Desv. Vta/Exp — ${lC}`,data:pp(rC.map(r=>r.dv),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+  CH.di=mkEur('cDiff',dvDs,uL);
+
+  // Ofertas vs Expedientes
+  const cnDs=[
+    {label:`Ofertas — ${lA}`,data:pp(rA.map(r=>r.to),mx),backgroundColor:'rgba(30,58,95,.8)',borderRadius:4},
+    {label:`Exp. — ${lA}`,   data:pp(rA.map(r=>r.ex),mx),backgroundColor:'rgba(30,58,95,.4)',borderRadius:4},
+    {label:`Ofertas — ${lB}`,data:pp(rB.map(r=>r.to),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+    {label:`Exp. — ${lB}`,   data:pp(rB.map(r=>r.ex),mx),backgroundColor:'rgba(232,137,26,.4)',borderRadius:4},
+  ];
+  if(has3){cnDs.push({label:`Ofertas — ${lC}`,data:pp(rC.map(r=>r.to),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+    cnDs.push({label:`Exp. — ${lC}`,data:pp(rC.map(r=>r.ex),mx),backgroundColor:'rgba(39,174,96,.4)',borderRadius:4});}
+  const _tpCn=CT['cCnt']||'bar';
+  CH.cn=new Chart(document.getElementById('cCnt'),{type:_tpCn,data:{labels:uL,datasets:_tpCn==='line'?toLineDs(cnDs):cnDs},options:CD});
+
+  // Importe Ofertas vs Expediente
+  const ioDs=[
+    {label:`Imp. Oferta — ${lA}`,data:pp(rA.map(r=>r.io),mx),backgroundColor:'rgba(22,160,133,.8)',borderRadius:4},
+    {label:`Imp. Exp. — ${lA}`,  data:pp(rA.map(r=>r.ie),mx),backgroundColor:'rgba(22,160,133,.4)',borderRadius:4},
+    {label:`Imp. Oferta — ${lB}`,data:pp(rB.map(r=>r.io),mx),backgroundColor:'rgba(232,137,26,.8)',borderRadius:4},
+    {label:`Imp. Exp. — ${lB}`,  data:pp(rB.map(r=>r.ie),mx),backgroundColor:'rgba(232,137,26,.4)',borderRadius:4},
+  ];
+  if(has3){ioDs.push({label:`Imp. Oferta — ${lC}`,data:pp(rC.map(r=>r.io),mx),backgroundColor:'rgba(39,174,96,.8)',borderRadius:4});
+    ioDs.push({label:`Imp. Exp. — ${lC}`,data:pp(rC.map(r=>r.ie),mx),backgroundColor:'rgba(39,174,96,.4)',borderRadius:4});}
+  CH.io=mkEur('cImpOf',ioDs,uL);
+
+  tblCompare(rA,rB,rC,lA,lB,lC);
+}
+
+
+function badge(vA,vB){
+  if(vB==null)return'';
+  const d=vA-vB,p=vB!==0?d/Math.abs(vB)*100:0;
+  const c=p>1?'up':p<-1?'down':'neu';
+  return`<span class="kpi-badge ${c}">${d>=0?'▲ +':'▼ '}${Math.abs(p).toFixed(1)}%</span>`;
+}
+function kpis(a,b,rA,rB){
+  const pdR=pdRolling12(rA);
+  const pdRB=rB?pdRolling12(rB):null;
+
+  // ── Derived metrics ──────────────────────────────────────
+  const perdImp  = a.io>0 ? (a.io-a.ie)/a.io*100 : null;     // tasa pérdida importe
+  const perdImpB = b&&b.io>0 ? (b.io-b.ie)/b.io*100 : null;
+  const ofxCie   = a.ex>0 ? a.to/a.ex : null;                // ofertas por cierre
+  const ofxCieB  = b&&b.ex>0 ? b.to/b.ex : null;
+  const efic     = a.to>0 ? a.vt/a.to : null;                // eficiencia por oferta
+  const eficB    = b&&b.to>0 ? b.vt/b.to : null;
+  const cob  = a.vt>0 ? a.io/a.vt : null;
+  const cobB = b&&b.vt>0 ? b.io/b.vt : null;
+  const tko  = a.to>0 ? a.io/a.to : null;        // ticket medio oferta
+  const tkoB = b&&b.to>0 ? b.io/b.to : null;
+  const tkv  = a.ex>0 ? a.vt/a.ex : null;        // ticket medio venta
+  const tkvB = b&&b.ex>0 ? b.vt/b.ex : null;
+  const upl  = a.ie>0 ? a.vt/a.ie : null;        // factor uplift
+  const uplB = b&&b.ie>0 ? b.vt/b.ie : null;
+
+  // Concentración estacional: % ventas en los 3 mejores meses del período
+  function concent(rows){
+    if(!rows||rows.length<3)return null;
+    const sorted=[...rows].sort((x,y)=>y.vt-x.vt);
+    const top3=sorted.slice(0,3).reduce((s,r)=>s+r.vt,0);
+    const total=rows.reduce((s,r)=>s+r.vt,0);
+    return total>0?top3/total*100:null;
+  }
+  const conc  = concent(rA);
+  const concB = concent(rB);
+
+  const fmtX = v => v!=null ? v.toFixed(2).replace('.',',')+'x' : '—';
+
+  const K=[
+    {l:'Ventas (período)',d:'Importe total facturado en el período seleccionado.',   i:'💰',c:'blue',  vA:fmtK(a.vt),vB:b?fmtK(b.vt):null,   bg:b?badge(a.vt,b.vt):'',   s:'Importe facturado'},
+    {l:'Importe Expediente',d:'Suma del importe de las ofertas aceptadas (expedientes) en el período.', i:'📁',c:'orange',vA:fmtK(a.ie),vB:b?fmtK(b.ie):null,   bg:b?badge(a.ie,b.ie):'',   s:'Ofertas aceptadas'},
+    {l:'Ratio Oferta→Venta',d:'Porcentaje del importe total ofertado que finalmente se factura como venta. Mide la eficiencia global del proceso comercial.',i:'🎯',c:a.io>0&&(a.vt/a.io*100)>=30?'green':'orange',vA:a.io>0?fmtP(a.vt/a.io*100):'—',vB:b&&b.io>0?fmtP(b.vt/b.io*100):null,bg:b&&b.io>0?badge(a.vt/a.io*100,b.vt/b.io*100):'',s:`${fmtK(a.vt)} / ${fmtK(a.io)}`},
+    {l:'Diferencial Vta–Exp',d:'Diferencia en € entre las ventas reales y el importe de los expedientes aceptados.',i:'📊',c:a.dv>=0?'green':'red',vA:fmtK(a.dv),vB:b?fmtK(b.dv):null,bg:b?badge(a.dv,b.dv):'',s:fmtP(a.pd)+' s/ imp. exp.'},
+    {l:'Cobertura de Pipeline',d:'Cuántos € se ofertan por cada € facturado. Una cobertura de 2,5x significa que hay que ofertar 2,5 veces lo que se vende.',i:'🔭',c:cob!=null&&cob<=3?'green':cob!=null&&cob<=5?'orange':'red',vA:fmtX(cob),vB:cobB!=null?fmtX(cobB):null,bg:cobB!=null?badge(1/cob,1/cobB):'',s:cob!=null?fmtK(a.io)+' ofertado':'—'},
+    {l:'Ticket Medio Oferta',d:'Importe medio de cada oferta presentada. Si crece, el equipo va a por operaciones más grandes.',i:'📋',c:'blue',vA:tko!=null?fmtK(tko):'—',vB:tkoB!=null?fmtK(tkoB):null,bg:tkoB!=null?badge(tko,tkoB):'',s:tko!=null?fmtN(a.to)+' ofertas':'—'},
+    {l:'Ticket Medio Venta',d:'Importe medio generado por cada expediente cerrado. Compáralo con el ticket oferta para ver si se ganan las operaciones grandes o pequeñas.',i:'🏷️',c:'green',vA:tkv!=null?fmtK(tkv):'—',vB:tkvB!=null?fmtK(tkvB):null,bg:tkvB!=null?badge(tkv,tkvB):'',s:tkv!=null?fmtN(a.ex)+' expedientes':'—'},
+    {l:'Factor Uplift',d:'Multiplicador que indica cuánto superan las ventas al importe de los expedientes. 1,20x significa que las ventas son un 20% superiores a lo presupuestado en expedientes.',i:'📐',c:upl!=null&&upl>=1?'green':'red',vA:fmtX(upl),vB:uplB!=null?fmtX(uplB):null,bg:uplB!=null?badge(upl,uplB):'',s:upl!=null?fmtP((upl-1)*100)+' sobre exp.':'—'},
+    {l:'Tasa Pérdida Importe',d:'Porcentaje del importe total ofertado que no llega a expediente. Mide cuánto valor económico se pierde en la fase de preventa.',i:'📉',c:perdImp!=null&&perdImp<=50?'green':perdImp!=null&&perdImp<=70?'orange':'red',vA:perdImp!=null?fmtP(perdImp):'—',vB:perdImpB!=null?fmtP(perdImpB):null,bg:perdImpB!=null?badge(100-perdImp,100-perdImpB):'',s:perdImp!=null?fmtK(a.io-a.ie)+' no convertido':'—'},
+    {l:'Ofertas por Cierre',d:'Número de ofertas necesarias para cerrar un expediente. Cuanto más bajo, más eficiente es el proceso de selección de oportunidades.',i:'🎲',c:ofxCie!=null&&ofxCie<=1.2?'green':ofxCie!=null&&ofxCie<=1.5?'orange':'red',vA:ofxCie!=null?ofxCie.toFixed(2).replace('.',',')+' of/exp':'—',vB:ofxCieB!=null?ofxCieB.toFixed(2).replace('.',',')+' of/exp':null,bg:ofxCieB!=null?badge(1/ofxCie,1/ofxCieB):'',s:ofxCie!=null?fmtN(a.to)+' of. → '+fmtN(a.ex)+' exp.':'—'},
+    {l:'Eficiencia por Oferta',d:'Ingresos generados por cada oferta presentada. Combina tasa de aceptación y valor de venta en un único indicador del retorno del esfuerzo comercial.',i:'⚡',c:'blue',vA:efic!=null?fmtK(efic):'—',vB:eficB!=null?fmtK(eficB):null,bg:eficB!=null?badge(efic,eficB):'',s:efic!=null?fmtN(a.to)+' ofertas presentadas':'—'},
+    {l:'Concentración Estacional',d:'Porcentaje de las ventas del período que se concentra en los 3 mejores meses. Valores altos indican fuerte estacionalidad.',i:'📅',c:conc!=null&&conc<=60?'green':conc!=null&&conc<=75?'orange':'red',vA:conc!=null?fmtP(conc):'—',vB:concB!=null?fmtP(concB):null,bg:concB!=null?badge(100-conc,100-concB):'',s:conc!=null?'Top 3 meses del período':'—'},
+  ];
+  document.getElementById('kpiGrid').innerHTML=K.map(k=>`
+    <div class="kpi ${k.c}">
+      ${k.d?`<span class="kpi-tip">${k.d}</span>`:''}
+      <div class="kpi-lbl">${k.i} ${k.l}</div>
+      <div class="kpi-val${k.vA.length>10?' sm':''}">${k.vA}</div>
+      ${k.vB?`<div class="kpi-sub" style="font-weight:600">B: ${k.vB}</div>`:''}
+      <div class="kpi-sub">${k.s}</div>${k.bg}
+    </div>`).join('');
+}
+
+// ---- TABLES ----
+const pb=v=>`<span class="badge ${v>=85?'bg':v>=70?'bo':'br'}">${fmtP(v)}</span>`;
+const dc=v=>v>=0?'color:#1a7a41':'color:#922b21';
+
+function tblSingle(rows){
+  document.getElementById('tblSub').textContent=rows.length+' período(s)';
+  document.getElementById('tHead').innerHTML=`<tr>
+    <th>Período</th><th>Ofertas</th><th>Imp. Oferta</th>
+    <th>Exp.</th><th>Imp. Exp.</th><th>% Acep. Uds</th><th>% Acep. Imp.</th>
+    <th>Ventas</th><th>Dif. Vta–Exp.</th><th>% Dif.</th></tr>`;
+  document.getElementById('tBody').innerHTML=rows.map(r=>`<tr>
+    <td>${r.mes.charAt(0).toUpperCase()+r.mes.slice(1)}</td>
+    <td>${fmtN(r.to)}</td><td>${fmtK(r.io)}</td>
+    <td>${fmtN(r.ex)}</td><td>${fmtK(r.ie)}</td>
+    <td>${pb(r.pu)}</td><td>${pb(r.pi)}</td>
+    <td><strong>${fmtK(r.vt)}</strong></td>
+    <td style="${dc(r.dv)}">${fmtK(r.dv)}</td>
+    <td style="${dc(r.pd)}">${fmtP(r.pd)}</td></tr>`).join('');
+}
+
+function tblCompare(rA,rB,rC,lA,lB,lC){
+  const has3=rC&&rC.length>0;
+  const cols=has3?3:2;
+  document.getElementById('tblSub').textContent=has3?`A: ${lA}  |  B: ${lB}  |  C: ${lC}`:`A: ${lA}  vs  B: ${lB}`;
+  const clsA='style="background:#eef2ff"', clsB='style="background:#fff8ee"', clsC='style="background:#efffef"';
+  let hd=`<tr><th rowspan="2">Período</th>
+    <th colspan="4" ${clsA}>A — ${lA}</th>
+    <th colspan="4" ${clsB}>B — ${lB}</th>`;
+  if(has3)hd+=`<th colspan="4" ${clsC}>C — ${lC}</th>`;
+  hd+=`<th colspan="2">Δ A vs B</th></tr>
+    <tr>`;
+  const sub='<th>Ofertas</th><th>Exp.</th><th>% Acep.</th><th>Ventas</th>';
+  hd+=sub+sub+(has3?sub:'')+'<th>Δ Ventas</th><th>%</th></tr>';
+  document.getElementById('tHead').innerHTML=hd;
+  const mx=Math.max(rA.length,rB.length,has3?rC.length:0);
+  const dc=v=>v>0?'color:#1a7a41':v<0?'color:#922b21':'';
+  const pb=v=>`<span class="badge ${v>=85?'bg':v>=70?'bo':'br'}">${fmtP(v)}</span>`;
+  let h='';
+  for(let i=0;i<mx;i++){
+    const a=rA[i],b=rB[i],c=has3?rC[i]:null;
+    const ref=a||b||c;
+    const dv=a&&b?a.vt-b.vt:null;
+    h+=`<tr><td>${ref.mes.charAt(0).toUpperCase()+ref.mes.slice(1)}</td>
+      <td>${a?fmtN(a.to):'—'}</td><td>${a?fmtN(a.ex):'—'}</td><td>${a?pb(a.pu):'—'}</td><td>${a?fmtK(a.vt):'—'}</td>
+      <td>${b?fmtN(b.to):'—'}</td><td>${b?fmtN(b.ex):'—'}</td><td>${b?pb(b.pu):'—'}</td><td>${b?fmtK(b.vt):'—'}</td>
+      ${has3?`<td>${c?fmtN(c.to):'—'}</td><td>${c?fmtN(c.ex):'—'}</td><td>${c?pb(c.pu):'—'}</td><td>${c?fmtK(c.vt):'—'}</td>`:''}
+      <td style="${dv!=null?dc(dv):''}">${dv!=null?fmtK(dv):'—'}</td>
+      <td style="${dv!=null&&b?dc(dv):''}">${dv!=null&&b&&b.vt?fmtP(dv/b.vt*100):'—'}</td></tr>`;
+  }
+  document.getElementById('tBody').innerHTML=h;
+}
+
+
+// ---- COMPARE STATE ----
+let cmpOn=false;
+function toggleCompare(){
+  cmpOn=!cmpOn;
+  const btn=document.getElementById('btnCmp');
+  const ctrl=document.getElementById('cmpCtrl');
+  if(btn)btn.classList.toggle('active',cmpOn);
+  if(ctrl)ctrl.style.display=cmpOn?'flex':'none';
+  update();
+}
+
+// ---- UPDATE ----
+function update(){
+  const yr =document.getElementById('selYear').value;
+  const yrB=document.getElementById('selYearB').value;
+  const rA=filterD(yr,'A');
+  const aA=agg(rA);
+  const lA=periodLbl(yr,'A');
+  const lB=periodLbl(yrB,'B');
+
+  const bn=document.getElementById('modeBanner');
+  if(cmpOn){
+    bn.className='mode-banner cmp';
+    document.getElementById('bannerText').textContent='Modo comparación — ';
+    document.getElementById('bannerPeriods').innerHTML=`<span class="pill A">A: ${lA}</span> &nbsp; <span class="pill B">B: ${lB}</span>`;
+  }else{
+    bn.className='mode-banner';
+    document.getElementById('bannerText').textContent='Período: '+lA;
+    document.getElementById('bannerPeriods').innerHTML='';
+  }
+
+  if(!aA){
+    document.getElementById('tamInfo').innerHTML='<span style="color:var(--text-muted)">Sin datos para el período seleccionado.</span>';
+    document.getElementById('kpiGrid').innerHTML='';
+    document.getElementById('tBody').innerHTML='';
+    destroyCH();return;
+  }
+
+  const t=tam(rA);
+  const tB=cmpOn?tam(filterD(yrB,'B')):null;
+
+  document.getElementById('tamInfo').innerHTML=`
+    <div class="ti"><span class="lbl">📈 TAM — ${lA}</span><span class="val">${fmtK(t)}</span></div>
+    ${tB!=null?`
+    <div class="ti"><span class="lbl">📈 TAM — ${lB}</span><span class="val" style="color:#e8891a">${fmtK(tB)}</span></div>
+    <div class="ti"><span class="lbl">Δ TAM (A−B)</span><span class="val" style="color:${t>=tB?'#1a7a41':'#922b21'}">${t>=tB?'+':''}${fmtK(t-tB)}</span></div>`:''}
+    <div class="vsep"></div>
+    <div class="ti fc"><span class="lbl">🎯 Previsión 12m</span><span class="val">${fmtK(TAM_FCST)}</span><span class="sub">jun 2025 – may 2026</span></div>
+    <div class="vsep"></div>
+    <div class="ti" title="Proyección basada en: Σ Importe Ofertas 12m × media(% Aceptación) × media(Ventas/Expediente). Indica qué ventas esperaríamos dados el volumen de ofertas y las tasas históricas de conversión.">
+      <span class="lbl">🔮 Tendencia proyectada 12m</span>
+      <span class="val">${(()=>{const td=tendencia12(rA);return td!=null?fmtK(td):'—';})()}</span>
+      <span class="sub">Σio × media(acep.) × media(uplift)</span>
+    </div>
+    ${cmpOn&&tB!=null?(()=>{const tdB=tendencia12(filterD(yrB,'B'));return tdB!=null?`<div class="ti"><span class="lbl">🔮 Tendencia — ${lB}</span><span class="val" style="color:#e8891a">${fmtK(tdB)}</span></div>`:''})():''}
+    <div class="vsep"></div>
+    <div class="ti"><span class="lbl">✅ % Acep. Unidades</span><span class="val">${fmtP(aA.pu)}</span></div>
+    <div class="ti"><span class="lbl">💹 % Acep. Importe</span><span class="val">${fmtP(aA.pi)}</span></div>
+    <div class="vsep"></div>
+    ${(()=>{const pdR=pdRolling12(rA);return`<div class="ti" title="Porcentaje que las ventas superan (o no llegan) al importe de expedientes. Últimos 12 meses."><span class="lbl">📈 % Desv. Vta/Exp.</span><span class="val" style="color:${(pdR||0)>=0?'#1a7a41':'#922b21'}">${pdR!=null?fmtP(pdR):'—'}</span><span class="sub">Últ. 12 meses</span></div>`;})()}
+  `;
+
+  if(!cmpOn){
+    kpis(aA,null,rA,null);single(rA,lA);tblSingle(rA);
+  }else{
+    const yrC=document.getElementById('selYearC').value;
+    const rB=filterD(yrB,'B');
+    const rC=yrC==='none'?[]:filterD(yrC,'C');
+    const lC=yrC==='none'?'':periodLbl(yrC,'C');
+    kpis(aA,agg(rB),rA,rB);
+    compare(rA,rB,rC,lA,lB,lC);
+    tblCompare(rA,rB,rC,lA,lB,lC);
+  }
+}
+// ---- INIT ----
+window.onload=update;
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                            
